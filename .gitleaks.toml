@@ -1,0 +1,10 @@
+# Gitleaks config: extend the default rules, allow only known test placeholders.
+title = "MissedCall AI gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test fixtures that reference placeholder constants, not real credentials"
+paths = ['''apps/api/tests/conftest\.py''']
+regexes = ['''WEBHOOK_SIGNING_SECRET=WEBHOOK_SECRET''']
