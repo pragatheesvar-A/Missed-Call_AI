@@ -1,0 +1,32 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# node / next
+node_modules/
+.next/
+out/
+.vercel/
+
+# supabase / os / editors
+supabase/.temp/
+supabase/.branches/
+.DS_Store
+Thumbs.db
+.idea/
+
+# ngrok binary and runtime config (auth token must NEVER be committed)
+ngrok.exe
+ngrok
+ngrok.yml
+*.exe
+*.dll

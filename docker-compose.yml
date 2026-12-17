@@ -1,0 +1,80 @@
+# Local development compose file.
+# Starts: postgres + the FastAPI (apps/api).
+# NOTE: The web (Next.js) app deploys to Vercel and is NOT included here.
+#       Run it separately with:  npm --prefix apps/web run dev
+#
+# Usage:
+#   docker compose up --build          # build & start everything
+#   docker compose up -d postgres      # only postgres (lightweight)
+#   docker compose down -v             # stop and remove volumes
+#
+# IMPORTANT: Copy apps/api/.env.example → apps/api/.env and fill in secrets
+#            before starting the API container.
+
+services:
+  # ── PostgreSQL ────────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: missedcall_dev
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── Redis (shared rate-limiter / task queue) ──────────────────────────────────
+  # Required before scaling the API beyond a single instance.
+  # See docs/PRODUCTION.md §Redis for wiring REDIS_URL in the API settings.
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ── FastAPI (apps/api) ────────────────────────────────────────────────────────
+  api:
+    build:
+      context: apps/api
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      APP_ENV: development
+      PORT: "8010"
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/missedcall_dev
+      REDIS_URL: redis://redis:6379/0
+      # All other secrets come from apps/api/.env via env_file below.
+      # Do NOT commit apps/api/.env — see apps/api/.env.example.
+    env_file:
+      - apps/api/.env
+    ports:
+      - "8010:8010"
+    volumes:
+      # Mount source for live-reload with uvicorn --reload
+      - ./apps/api:/srv/api
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8010/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pg_data:
+
