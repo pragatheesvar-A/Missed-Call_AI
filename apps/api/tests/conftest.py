@@ -72,12 +72,12 @@ from app.core.security import TokenVerifier  # noqa: E402
 from app.db.session import get_session, get_session_factory  # noqa: E402
 from app.integrations.calendar.factory import get_calendar_factory  # noqa: E402
 from app.integrations.calendar.mock import MockCalendarProvider  # noqa: E402
-from app.integrations.llm.factory import (
+from app.integrations.llm.factory import (  # noqa: E402
     get_llm_client,
     get_llm_client_fast,
     get_llm_resolver,
     get_llm_resolver_fast,
-)  # noqa: E402
+)
 from app.main import create_app  # noqa: E402
 from tests.fakes import FakeLLM  # noqa: E402
 
